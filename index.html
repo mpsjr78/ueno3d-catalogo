@@ -21,9 +21,28 @@
     </header>
 
     <main class="container">
+        <section class="custom-hero" id="customSection">
+            <div>
+                <span class="custom-badge">Sob Encomenda</span>
+                <h3>Peças Customizadas &amp; Projetos Especiais</h3>
+                <p>
+                    Transformamos ideias, presentes temáticos e suportes fora do padrão em impressão 3D sob medida.
+                </p>
+                <p class="custom-note">
+                    Sem preço fixo no catálogo: consulta e orçamento prévio, com prazo de produção de alguns dias.
+                </p>
+                <div class="custom-hero-actions">
+                    <a href="#" id="link-wa-custom" target="_blank" rel="noopener noreferrer" class="btn-wa-custom">
+                        Solicitar Orçamento
+                    </a>
+                </div>
+            </div>
+            <div class="custom-hero-gallery" id="customGallery"></div>
+        </section>
+
         <section class="intro">
             <h2>Catálogo de Peças 3D</h2>
-            <p>Itens exclusivos e personalizados, impressos com alta precisão e qualidade.</p>
+            <p>Pronta-entrega e peças recorrentes com alta precisão e qualidade.</p>
         </section>
 
         <div class="catalog-toolbar">
@@ -42,29 +61,13 @@
             <p style="text-align: center; width: 100%; padding: 40px; color: #888;">Carregando produtos...</p>
         </div>
 
-        <section class="custom-section" id="customSection">
-            <div class="custom-header">
-                <div>
-                    <span class="custom-badge">Sob Encomenda</span>
-                    <h3>Peças Customizadas &amp; Projetos Especiais</h3>
-                    <p>
-                        Tem uma ideia específica, presente temático ou suporte fora do padrão? Produzimos peças
-                        sob medida em impressão 3D de acordo com o que você precisa.
-                    </p>
-                    <p class="custom-note">
-                        Sem preço fixo no catálogo: cada projeto passa por consulta e orçamento prévio, com prazo
-                        de produção de alguns dias conforme complexidade e fila de impressão.
-                    </p>
-                </div>
-                <a href="#" id="link-wa-custom" target="_blank" rel="noopener noreferrer" class="btn-wa-custom">
-                    Solicitar Orçamento
-                </a>
-            </div>
-            <div class="custom-gallery" id="customGallery"></div>
-        </section>
+        <nav class="pagination-bar" id="paginationBar" aria-label="Paginação do catálogo">
+            <button type="button" class="page-btn" id="btnPrevPage">&larr; Anterior</button>
+            <span class="page-info" id="pageInfo">Página 1 de 1</span>
+            <button type="button" class="page-btn" id="btnNextPage">Próximo conjunto &rarr;</button>
+        </nav>
     </main>
 
-    <!-- Modal Carrossel de Fotos -->
     <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="lightbox-header">
             <span id="lightboxTitle" class="lightbox-title"></span>
@@ -85,7 +88,7 @@
     </footer>
 
     <a href="#" id="link-wa-flutuante" target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="WhatsApp">
-        <svg viewBox="0 0 32 32" width="35" height="35" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16 2a13 13 0 0 0-10.9 20.1L3 29l7.1-2.1A13 13 0 1 0 16 2zm0 24.2a11 11 0 0 1-5.6-1.5l-.4-.2-4.2 1.2 1.3-4.1-.3-.4A11 11 0 1 1 16 26.2zm6-8.2c-.3-.2-2-.9-2.3-1-.3-.1-.5-.2-.7.1-.2.3-.9 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.6-1.6-1-1-1.2-1.2-1.4-1.5-.2-.3 0-.4.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4-.1-.6-.1-.2-.8-1.9-1-2.6-.2-.7-.5-.6-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.8 0 1.6 1.2 3.1 1.4 3.4.2.3 2.3 3.6 5.6 5 2.2.9 3 1 3.9.9.9-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.4-.3-.7-.4z"/></svg>
+        <svg viewBox="0 0 32 32" width="35" height="35" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16 2a13 13 0 0 0-10.9 20.1L3 29l7.1-2.1A13 13 0 1 0 16 2zm0 24.2a11 13 0 0 1-5.6-1.5l-.4-.2-4.2 1.2 1.3-4.1-.3-.4A11 11 0 1 1 16 26.2zm6-8.2c-.3-.2-2-.9-2.3-1-.3-.1-.5-.2-.7.1-.2.3-.9 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.6-1.6-1-1-1.2-1.2-1.4-1.5-.2-.3 0-.4.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4-.1-.6-.1-.2-.8-1.9-1-2.6-.2-.7-.5-.6-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.8 0 1.6 1.2 3.1 1.4 3.4.2.3 2.3 3.6 5.6 5 2.2.9 3 1 3.9.9.9-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.4-.3-.7-.4z"/></svg>
     </a>
 
     <script type="module">
@@ -93,14 +96,16 @@
         import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
         const meuWhatsApp = "5519991961977";
+        const ITENS_POR_PAGINA = 9;
+
         document.getElementById('link-wa-flutuante').href = `https://wa.me/${meuWhatsApp}?text=${encodeURIComponent("Olá! Gostaria de saber mais sobre as impressões 3D.")}`;
         document.getElementById('link-wa-custom').href = `https://wa.me/${meuWhatsApp}?text=${encodeURIComponent("Olá! Gostaria de solicitar um orçamento para uma peça 3D customizada.")}`;
 
-        // Troque pelos URLs reais das fotos de peças personalizadas (no Storage ou na pasta do site)
         const exemplosCustomizados = [
-            { legenda: "Peça sob medida", url: "logo.png" },
+            { legenda: "Sob medida", url: "logo.png" },
             { legenda: "Brinde temático", url: "logo.png" },
-            { legenda: "Suporte personalizado", url: "logo.png" }
+            { legenda: "Suporte 3D", url: "logo.png" },
+            { legenda: "Edição especial", url: "logo.png" }
         ];
 
         const customGallery = document.getElementById('customGallery');
@@ -130,6 +135,7 @@
         const db = getFirestore(app);
 
         let todosProdutos = [];
+        let paginaAtual = 1;
 
         const modal = document.getElementById('lightboxModal');
         const lightboxImg = document.getElementById('lightboxImg');
@@ -140,9 +146,7 @@
         let tituloAtual = "";
 
         function obterImagens(produto) {
-            if (Array.isArray(produto.imagens) && produto.imagens.length > 0) {
-                return produto.imagens;
-            }
+            if (Array.isArray(produto.imagens) && produto.imagens.length > 0) return produto.imagens;
             return produto.imagemUrl ? [produto.imagemUrl] : [];
         }
 
@@ -165,17 +169,13 @@
             lightboxImg.src = galeriaAtual[indiceAtual];
             lightboxImg.alt = `${tituloAtual} - foto ${indiceAtual + 1}`;
             lightboxTitle.textContent = `${tituloAtual} (${indiceAtual + 1}/${galeriaAtual.length})`;
-
             lightboxThumbs.innerHTML = '';
             galeriaAtual.forEach((url, idx) => {
                 const thumb = document.createElement('img');
                 thumb.src = url;
                 thumb.alt = `Miniatura ${idx + 1}`;
                 thumb.className = `lightbox-thumb ${idx === indiceAtual ? 'active' : ''}`;
-                thumb.addEventListener('click', () => {
-                    indiceAtual = idx;
-                    renderizarLightbox();
-                });
+                thumb.addEventListener('click', () => { indiceAtual = idx; renderizarLightbox(); });
                 lightboxThumbs.appendChild(thumb);
             });
         }
@@ -185,27 +185,20 @@
         document.addEventListener('keydown', (e) => {
             if (!modal.classList.contains('open')) return;
             if (e.key === 'Escape') fecharLightbox();
-            if (e.key === 'ArrowRight') {
-                indiceAtual = (indiceAtual + 1) % galeriaAtual.length;
-                renderizarLightbox();
-            }
-            if (e.key === 'ArrowLeft') {
-                indiceAtual = (indiceAtual - 1 + galeriaAtual.length) % galeriaAtual.length;
-                renderizarLightbox();
-            }
+            if (e.key === 'ArrowRight') { indiceAtual = (indiceAtual + 1) % galeriaAtual.length; renderizarLightbox(); }
+            if (e.key === 'ArrowLeft') { indiceAtual = (indiceAtual - 1 + galeriaAtual.length) % galeriaAtual.length; renderizarLightbox(); }
         });
-        document.getElementById('lightboxPrev').addEventListener('click', () => {
-            indiceAtual = (indiceAtual - 1 + galeriaAtual.length) % galeriaAtual.length;
-            renderizarLightbox();
-        });
-        document.getElementById('lightboxNext').addEventListener('click', () => {
-            indiceAtual = (indiceAtual + 1) % galeriaAtual.length;
-            renderizarLightbox();
-        });
+        document.getElementById('lightboxPrev').addEventListener('click', () => { indiceAtual = (indiceAtual - 1 + galeriaAtual.length) % galeriaAtual.length; renderizarLightbox(); });
+        document.getElementById('lightboxNext').addEventListener('click', () => { indiceAtual = (indiceAtual + 1) % galeriaAtual.length; renderizarLightbox(); });
 
         function renderizarCatalogo() {
             const categoriaSelecionada = document.getElementById('categoryFilter').value;
             const catalogGrid = document.getElementById('catalogGrid');
+            const paginationBar = document.getElementById('paginationBar');
+            const btnPrev = document.getElementById('btnPrevPage');
+            const btnNext = document.getElementById('btnNextPage');
+            const pageInfo = document.getElementById('pageInfo');
+
             catalogGrid.innerHTML = '';
 
             const filtrados = todosProdutos.filter((p) => {
@@ -215,10 +208,17 @@
 
             if (filtrados.length === 0) {
                 catalogGrid.innerHTML = '<p style="text-align: center; width: 100%; padding: 30px; color: #777;">Nenhum produto encontrado nessa categoria.</p>';
+                paginationBar.style.display = 'none';
                 return;
             }
 
-            filtrados.forEach((produto) => {
+            const totalPaginas = Math.ceil(filtrados.length / ITENS_POR_PAGINA);
+            paginaAtual = Math.min(Math.max(1, paginaAtual), totalPaginas);
+
+            const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+            const itensPagina = filtrados.slice(inicio, inicio + ITENS_POR_PAGINA);
+
+            itensPagina.forEach((produto) => {
                 const imagens = obterImagens(produto);
                 const capa = imagens[0] || 'logo.png';
                 const categoria = produto.categoria || 'Outros';
@@ -229,9 +229,7 @@
                 const card = document.createElement('div');
                 card.className = 'product-card';
 
-                const badge = imagens.length > 1
-                    ? `<span class="photo-count-badge">1/${imagens.length}</span>`
-                    : '';
+                const badge = imagens.length > 1 ? `<span class="photo-count-badge">1/${imagens.length}</span>` : '';
 
                 card.innerHTML = `
                     <div class="product-image" title="Clique para ampliar">
@@ -250,9 +248,7 @@
                     </div>
                 `;
 
-                card.querySelector('.product-image').addEventListener('click', () => {
-                    abrirLightbox(produto.nome, imagens, 0);
-                });
+                card.querySelector('.product-image').addEventListener('click', () => abrirLightbox(produto.nome, imagens, 0));
 
                 const descEl = card.querySelector('.product-desc');
                 const toggleBtn = card.querySelector('.btn-toggle-desc');
@@ -268,21 +264,39 @@
 
                 catalogGrid.appendChild(card);
             });
+
+            paginationBar.style.display = totalPaginas > 1 ? 'flex' : 'none';
+            pageInfo.textContent = `Página ${paginaAtual} de ${totalPaginas}`;
+            btnPrev.disabled = paginaAtual <= 1;
+            btnNext.disabled = paginaAtual >= totalPaginas;
         }
 
-        document.getElementById('categoryFilter').addEventListener('change', renderizarCatalogo);
+        document.getElementById('categoryFilter').addEventListener('change', () => {
+            paginaAtual = 1;
+            renderizarCatalogo();
+        });
+
+        document.getElementById('btnPrevPage').addEventListener('click', () => {
+            if (paginaAtual > 1) {
+                paginaAtual -= 1;
+                renderizarCatalogo();
+                document.querySelector('.catalog-toolbar').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        document.getElementById('btnNextPage').addEventListener('click', () => {
+            paginaAtual += 1;
+            renderizarCatalogo();
+            document.querySelector('.catalog-toolbar').scrollIntoView({ behavior: 'smooth' });
+        });
 
         async function carregarProdutos() {
             const catalogGrid = document.getElementById('catalogGrid');
             try {
                 const q = query(collection(db, "produtos"), orderBy("dataCriacao", "desc"));
                 const querySnapshot = await getDocs(q);
-
                 todosProdutos = [];
-                querySnapshot.forEach((docSnap) => {
-                    todosProdutos.push({ id: docSnap.id, ...docSnap.data() });
-                });
-
+                querySnapshot.forEach((docSnap) => todosProdutos.push({ id: docSnap.id, ...docSnap.data() }));
                 renderizarCatalogo();
             } catch (error) {
                 console.error(error);
