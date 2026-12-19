@@ -41,6 +41,27 @@
         <div class="catalog-grid" id="catalogGrid">
             <p style="text-align: center; width: 100%; padding: 40px; color: #888;">Carregando produtos...</p>
         </div>
+
+        <section class="custom-section" id="customSection">
+            <div class="custom-header">
+                <div>
+                    <span class="custom-badge">Sob Encomenda</span>
+                    <h3>Peças Customizadas &amp; Projetos Especiais</h3>
+                    <p>
+                        Tem uma ideia específica, presente temático ou suporte fora do padrão? Produzimos peças
+                        sob medida em impressão 3D de acordo com o que você precisa.
+                    </p>
+                    <p class="custom-note">
+                        Sem preço fixo no catálogo: cada projeto passa por consulta e orçamento prévio, com prazo
+                        de produção de alguns dias conforme complexidade e fila de impressão.
+                    </p>
+                </div>
+                <a href="#" id="link-wa-custom" target="_blank" rel="noopener noreferrer" class="btn-wa-custom">
+                    Solicitar Orçamento
+                </a>
+            </div>
+            <div class="custom-gallery" id="customGallery"></div>
+        </section>
     </main>
 
     <!-- Modal Carrossel de Fotos -->
@@ -73,6 +94,24 @@
 
         const meuWhatsApp = "5519991961977";
         document.getElementById('link-wa-flutuante').href = `https://wa.me/${meuWhatsApp}?text=${encodeURIComponent("Olá! Gostaria de saber mais sobre as impressões 3D.")}`;
+        document.getElementById('link-wa-custom').href = `https://wa.me/${meuWhatsApp}?text=${encodeURIComponent("Olá! Gostaria de solicitar um orçamento para uma peça 3D customizada.")}`;
+
+        // Troque pelos URLs reais das fotos de peças personalizadas (no Storage ou na pasta do site)
+        const exemplosCustomizados = [
+            { legenda: "Peça sob medida", url: "logo.png" },
+            { legenda: "Brinde temático", url: "logo.png" },
+            { legenda: "Suporte personalizado", url: "logo.png" }
+        ];
+
+        const customGallery = document.getElementById('customGallery');
+        const urlsCustom = exemplosCustomizados.map((item) => item.url);
+        exemplosCustomizados.forEach((item, idx) => {
+            const box = document.createElement('div');
+            box.className = 'custom-thumb';
+            box.innerHTML = `<img src="${item.url}" alt="${item.legenda}"><span>${item.legenda}</span>`;
+            box.addEventListener('click', () => abrirLightbox("Exemplos de Peças Customizadas", urlsCustom, idx));
+            customGallery.appendChild(box);
+        });
 
         // =========================================================
         // 2. COLE AQUI AS SUAS CHAVES DO FIREBASE
@@ -92,7 +131,6 @@
 
         let todosProdutos = [];
 
-        // Estado do carrossel
         const modal = document.getElementById('lightboxModal');
         const lightboxImg = document.getElementById('lightboxImg');
         const lightboxTitle = document.getElementById('lightboxTitle');
@@ -184,6 +222,7 @@
                 const imagens = obterImagens(produto);
                 const capa = imagens[0] || 'logo.png';
                 const categoria = produto.categoria || 'Outros';
+                const descricao = produto.descricao || '';
                 const mensagem = encodeURIComponent(`Olá! Tenho interesse na peça 3D: ${produto.nome} (R$ ${produto.preco})`);
                 const linkZap = `https://wa.me/${meuWhatsApp}?text=${mensagem}`;
 
@@ -202,7 +241,8 @@
                     <div class="product-info">
                         <span class="category-tag">${categoria}</span>
                         <h3>${produto.nome}</h3>
-                        <p>${produto.descricao}</p>
+                        <p class="product-desc">${descricao}</p>
+                        <button type="button" class="btn-toggle-desc">Ver mais</button>
                         <div class="price-action">
                             <span class="price">R$ ${produto.preco}</span>
                             <a href="${linkZap}" target="_blank" rel="noopener noreferrer" class="btn-wa-card">WhatsApp</a>
@@ -213,6 +253,18 @@
                 card.querySelector('.product-image').addEventListener('click', () => {
                     abrirLightbox(produto.nome, imagens, 0);
                 });
+
+                const descEl = card.querySelector('.product-desc');
+                const toggleBtn = card.querySelector('.btn-toggle-desc');
+                if (descricao.length <= 130) {
+                    toggleBtn.style.display = 'none';
+                    descEl.style.marginBottom = '18px';
+                } else {
+                    toggleBtn.addEventListener('click', () => {
+                        const expandido = descEl.classList.toggle('expanded');
+                        toggleBtn.textContent = expandido ? 'Ver menos' : 'Ver mais';
+                    });
+                }
 
                 catalogGrid.appendChild(card);
             });
