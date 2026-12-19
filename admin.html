@@ -6,24 +6,22 @@
     <title>Ueno 3D - Painel Administrativo</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .admin-container { max-width: 600px; margin: 40px auto; background: var(--card-bg); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .admin-container { max-width: 640px; margin: 40px auto; background: var(--card-bg); padding: 30px; border-radius: 12px; border: 1px solid var(--border-color); }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--primary-color); }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; background: #fff; }
         .btn { background-color: var(--primary-color); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; font-weight: bold; transition: 0.2s; }
         .btn:hover { background-color: #000; }
         .btn-danger { background-color: #cc0000; margin-top: 15px; }
         .btn-cancel { background-color: #777; margin-top: 10px; }
         .hidden { display: none; }
         #status-msg { margin-top: 15px; text-align: center; font-weight: bold; color: green; }
-        
+        .preview-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .preview-grid img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
         .admin-product-list { margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px; }
-        .admin-product-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
-        .admin-product-item span { font-weight: bold; }
-        .btn-edit { background-color: #f39c12; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-right: 5px; }
-        .btn-edit:hover { background-color: #d68910; }
-        .btn-delete { background-color: #ff4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
-        .btn-delete:hover { background-color: #cc0000; }
+        .admin-product-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #eee; }
+        .btn-edit { background-color: #f39c12; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.82rem; margin-right: 5px; }
+        .btn-delete { background-color: #ff4444; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.82rem; }
     </style>
 </head>
 <body>
@@ -38,7 +36,6 @@
     </header>
 
     <main class="container">
-        <!-- TELA DE LOGIN -->
         <div id="login-screen" class="admin-container">
             <h2 style="margin-bottom: 20px; text-align: center;">Acesso Restrito</h2>
             <form id="login-form">
@@ -55,26 +52,35 @@
             </form>
         </div>
 
-        <!-- TELA DO PAINEL -->
         <div id="admin-screen" class="admin-container hidden">
             <h2 id="form-title" style="margin-bottom: 20px;">Cadastrar Novo Produto</h2>
             <form id="product-form">
                 <div class="form-group">
                     <label>Nome da Peça</label>
-                    <input type="text" id="nome-produto" required placeholder="Ex: Vaso Geométrico">
+                    <input type="text" id="nome-produto" required placeholder="Ex: Presépio Minimalista">
                 </div>
                 <div class="form-group">
-                    <label>Preço (R\$)</label>
+                    <label>Categoria</label>
+                    <select id="categoria-produto" required>
+                        <option value="Natal">Natal</option>
+                        <option value="Sensoriais">Sensoriais</option>
+                        <option value="Decoração">Decoração</option>
+                        <option value="Religioso">Religioso</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Preço (R$)</label>
                     <input type="text" id="preco-produto" required placeholder="Ex: 45,00">
                 </div>
                 <div class="form-group">
                     <label>Descrição</label>
-                    <textarea id="desc-produto" rows="3" required placeholder="Ex: Impresso em PLA Velvet verde..."></textarea>
+                    <textarea id="desc-produto" rows="3" required placeholder="Ex: Impresso em PLA fosco..."></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Foto do Produto (Deixe vazio para manter a foto atual ao editar)</label>
-                    <!-- Note que o 'required' foi removido para permitir a edição sem foto nova -->
-                    <input type="file" id="foto-produto" accept="image/*">
+                    <label>Fotos do Produto (pode selecionar várias; ao editar, deixe vazio para manter as atuais)</label>
+                    <input type="file" id="fotos-produto" accept="image/*" multiple>
+                    <div id="preview-fotos" class="preview-grid"></div>
                 </div>
                 <button type="submit" class="btn" id="btn-salvar">Salvar Produto</button>
                 <button type="button" class="btn btn-cancel hidden" id="btn-cancelar">Cancelar Edição</button>
@@ -83,9 +89,7 @@
 
             <div class="admin-product-list">
                 <h3>Produtos Cadastrados</h3>
-                <div id="lista-produtos-admin">
-                    <!-- A lista aparecerá aqui -->
-                </div>
+                <div id="lista-produtos-admin"></div>
             </div>
 
             <button id="btn-sair" class="btn btn-danger" style="margin-top: 30px;">Sair da Conta</button>
@@ -119,12 +123,47 @@
         const loginScreen = document.getElementById('login-screen');
         const adminScreen = document.getElementById('admin-screen');
         const listaAdmin = document.getElementById('lista-produtos-admin');
-        
-        // Variáveis para controle da edição
+        const previewFotos = document.getElementById('preview-fotos');
+
         let idEditando = null;
-        let urlImagemAtual = null;
+        let imagensAtuais = [];
         let produtosNaMemoria = [];
-        
+
+        function comprimirImagem(file, maxLargura = 1200, qualidade = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const escala = Math.min(1, maxLargura / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * escala);
+                        canvas.height = Math.round(img.height * escala);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob(
+                            (blob) => blob ? resolve(blob) : reject(new Error('Falha ao comprimir')),
+                            'image/jpeg',
+                            qualidade
+                        );
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('fotos-produto').addEventListener('change', (e) => {
+            previewFotos.innerHTML = '';
+            Array.from(e.target.files).forEach((file) => {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                previewFotos.appendChild(img);
+            });
+        });
+
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 loginScreen.classList.add('hidden');
@@ -141,61 +180,68 @@
             signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('senha').value)
                 .catch(() => { document.getElementById('login-error').innerText = "E-mail ou senha incorretos."; });
         });
-        document.getElementById('btn-sair').addEventListener('click', () => { signOut(auth); });
 
-        // Lógica de Salvar / Atualizar
+        document.getElementById('btn-sair').addEventListener('click', () => signOut(auth));
+
         document.getElementById('product-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btnSalvar = document.getElementById('btn-salvar');
             const statusMsg = document.getElementById('status-msg');
-            const arquivoFoto = document.getElementById('foto-produto').files[0];
-            
-            // Validação: Se é um produto novo, a foto é obrigatória
-            if (!idEditando && !arquivoFoto) {
-                alert("Por favor, selecione uma foto para cadastrar o novo produto.");
+            const arquivos = Array.from(document.getElementById('fotos-produto').files);
+
+            if (!idEditando && arquivos.length === 0) {
+                alert("Selecione pelo menos uma foto para cadastrar o produto.");
                 return;
             }
 
-            btnSalvar.innerText = "Processando..."; btnSalvar.disabled = true;
+            btnSalvar.innerText = "Enviando fotos...";
+            btnSalvar.disabled = true;
 
             try {
-                let urlFinalDaImagem = urlImagemAtual;
+                let imagensFinais = [...imagensAtuais];
 
-                // Se o usuário selecionou uma imagem nova (seja em novo cadastro ou editando)
-                if (arquivoFoto) {
-                    const storageRef = ref(storage, 'produtos/' + Date.now() + "_" + arquivoFoto.name);
-                    await uploadBytes(storageRef, arquivoFoto);
-                    urlFinalDaImagem = await getDownloadURL(storageRef);
+                if (arquivos.length > 0) {
+                    const novasUrls = [];
+                    for (let i = 0; i < arquivos.length; i++) {
+                        const blob = await comprimirImagem(arquivos[i]);
+                        const nomeArquivo = `${Date.now()}_${i}.jpg`;
+                        const storageRef = ref(storage, `produtos/${nomeArquivo}`);
+                        await uploadBytes(storageRef, blob, { contentType: 'image/jpeg' });
+                        const url = await getDownloadURL(storageRef);
+                        novasUrls.push(url);
+                    }
+                    imagensFinais = novasUrls;
                 }
 
                 const dadosProduto = {
                     nome: document.getElementById('nome-produto').value,
+                    categoria: document.getElementById('categoria-produto').value,
                     preco: document.getElementById('preco-produto').value,
                     descricao: document.getElementById('desc-produto').value,
-                    imagemUrl: urlFinalDaImagem
+                    imagens: imagensFinais,
+                    imagemUrl: imagensFinais[0] || ''
                 };
 
                 if (idEditando) {
-                    // MODO EDIÇÃO: Atualiza o documento existente
                     await updateDoc(doc(db, "produtos", idEditando), dadosProduto);
+                    statusMsg.style.color = "green";
                     statusMsg.innerText = "Produto atualizado com sucesso!";
                 } else {
-                    // MODO CRIAÇÃO: Adiciona um novo documento
                     dadosProduto.dataCriacao = serverTimestamp();
                     await addDoc(collection(db, "produtos"), dadosProduto);
+                    statusMsg.style.color = "green";
                     statusMsg.innerText = "Produto salvo com sucesso!";
                 }
 
-                // Limpa o formulário e recarrega a lista
-                document.getElementById('btn-cancelar').click(); 
+                document.getElementById('btn-cancelar').click();
                 carregarProdutosAdmin();
-
             } catch (error) {
                 console.error(error);
-                statusMsg.style.color = "red"; statusMsg.innerText = "Erro ao salvar o produto.";
+                statusMsg.style.color = "red";
+                statusMsg.innerText = "Erro ao salvar o produto.";
             } finally {
                 btnSalvar.disabled = false;
-                setTimeout(() => { statusMsg.innerText = ""; statusMsg.style.color="green"; }, 3000);
+                setTimeout(() => { statusMsg.innerText = ""; }, 3500);
             }
         });
 
@@ -203,21 +249,24 @@
             listaAdmin.innerHTML = "Carregando...";
             const q = query(collection(db, "produtos"), orderBy("dataCriacao", "desc"));
             const snapshot = await getDocs(q);
-            
-            listaAdmin.innerHTML = "";
-            produtosNaMemoria = []; // Limpa o array
 
-            if(snapshot.empty) { listaAdmin.innerHTML = "Nenhum produto."; return; }
+            listaAdmin.innerHTML = "";
+            produtosNaMemoria = [];
+
+            if (snapshot.empty) {
+                listaAdmin.innerHTML = "Nenhum produto.";
+                return;
+            }
 
             snapshot.forEach((documento) => {
-                const prod = documento.data();
-                prod.id = documento.id;
-                produtosNaMemoria.push(prod); // Guarda na memória para facilitar a edição
-                
+                const prod = { id: documento.id, ...documento.data() };
+                produtosNaMemoria.push(prod);
+                const qtdFotos = Array.isArray(prod.imagens) ? prod.imagens.length : (prod.imagemUrl ? 1 : 0);
+
                 const div = document.createElement('div');
                 div.className = 'admin-product-item';
                 div.innerHTML = `
-                    <span>${prod.nome} - R$ ${prod.preco}</span>
+                    <span>${prod.nome} <small>(${prod.categoria || 'Outros'} • ${qtdFotos} foto${qtdFotos === 1 ? '' : 's'})</small> - R$ ${prod.preco}</span>
                     <div>
                         <button class="btn-edit" data-id="${prod.id}">Editar</button>
                         <button class="btn-delete" data-id="${prod.id}">Excluir</button>
@@ -226,53 +275,54 @@
                 listaAdmin.appendChild(div);
             });
 
-            // Configura os botões de Excluir
-            document.querySelectorAll('.btn-delete').forEach(btn => {
+            document.querySelectorAll('.btn-delete').forEach((btn) => {
                 btn.addEventListener('click', async (e) => {
                     const idParaApagar = e.target.getAttribute('data-id');
-                    if(confirm("Tem certeza que deseja apagar este produto?")) {
+                    if (confirm("Tem certeza que deseja apagar este produto?")) {
                         await deleteDoc(doc(db, "produtos", idParaApagar));
-                        carregarProdutosAdmin(); 
+                        carregarProdutosAdmin();
                     }
                 });
             });
 
-            // Configura os botões de Editar
-            document.querySelectorAll('.btn-edit').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const idParaEditar = e.target.getAttribute('data-id');
-                    prepararEdicao(idParaEditar);
-                });
+            document.querySelectorAll('.btn-edit').forEach((btn) => {
+                btn.addEventListener('click', (e) => prepararEdicao(e.target.getAttribute('data-id')));
             });
         }
 
-        // Função que preenche o formulário para edição
         function prepararEdicao(id) {
-            const produto = produtosNaMemoria.find(p => p.id === id);
+            const produto = produtosNaMemoria.find((p) => p.id === id);
             if (!produto) return;
 
             idEditando = produto.id;
-            urlImagemAtual = produto.imagemUrl;
+            imagensAtuais = Array.isArray(produto.imagens) && produto.imagens.length
+                ? produto.imagens
+                : (produto.imagemUrl ? [produto.imagemUrl] : []);
 
             document.getElementById('form-title').innerText = "Editar Produto";
-            document.getElementById('nome-produto').value = produto.nome;
-            document.getElementById('preco-produto').value = produto.preco;
-            document.getElementById('desc-produto').value = produto.descricao;
-            document.getElementById('foto-produto').value = ""; // Limpa o campo de arquivo
+            document.getElementById('nome-produto').value = produto.nome || "";
+            document.getElementById('categoria-produto').value = produto.categoria || "Outros";
+            document.getElementById('preco-produto').value = produto.preco || "";
+            document.getElementById('desc-produto').value = produto.descricao || "";
+            document.getElementById('fotos-produto').value = "";
+
+            previewFotos.innerHTML = '';
+            imagensAtuais.forEach((url) => {
+                const img = document.createElement('img');
+                img.src = url;
+                previewFotos.appendChild(img);
+            });
 
             document.getElementById('btn-salvar').innerText = "Atualizar Produto";
             document.getElementById('btn-cancelar').classList.remove('hidden');
-            
-            // Rola a tela para o topo
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Função para cancelar a edição
         document.getElementById('btn-cancelar').addEventListener('click', () => {
             idEditando = null;
-            urlImagemAtual = null;
+            imagensAtuais = [];
+            previewFotos.innerHTML = '';
             document.getElementById('product-form').reset();
-            
             document.getElementById('form-title').innerText = "Cadastrar Novo Produto";
             document.getElementById('btn-salvar').innerText = "Salvar Produto";
             document.getElementById('btn-cancelar').classList.add('hidden');

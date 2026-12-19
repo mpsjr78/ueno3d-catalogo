@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ueno 3D - Catálogo de Impressões</title>
+    <meta property="og:title" content="Ueno 3D - Catálogo de Impressões">
+    <meta property="og:description" content="Itens exclusivos e personalizados, impressos com alta precisão e qualidade.">
+    <meta property="og:image" content="https://ueno3d.com.br/logo.png">
+    <meta property="og:url" content="https://ueno3d.com.br">
     <link rel="stylesheet" href="style.css">
-	<meta property="og:title" content="Ueno 3D - Catálogo de Impressões">
-	<meta property="og:description" content="Itens exclusivos e personalizados, impressos com alta precisão e qualidade.">
-	<meta property="og:image" content="https://ueno3d.com.br/logo.png">
-	<meta property="og:url" content="https://ueno3d.com.br">
 </head>
 <body>
     <header>
@@ -17,7 +17,6 @@
                 <img src="logo.png" alt="Ueno 3D Logo" class="logo-img">
                 <span class="logo-text">UENO 3D</span>
             </div>
-            <a href="admin.html" class="login-btn">Admin Login</a>
         </div>
     </header>
 
@@ -27,10 +26,36 @@
             <p>Itens exclusivos e personalizados, impressos com alta precisão e qualidade.</p>
         </section>
 
+        <div class="catalog-toolbar">
+            <label for="categoryFilter">Categoria:</label>
+            <select id="categoryFilter" class="category-select">
+                <option value="Todos">Todos</option>
+                <option value="Natal">Natal</option>
+                <option value="Sensoriais">Sensoriais</option>
+                <option value="Decoração">Decoração</option>
+                <option value="Religioso">Religioso</option>
+                <option value="Outros">Outros</option>
+            </select>
+        </div>
+
         <div class="catalog-grid" id="catalogGrid">
             <p style="text-align: center; width: 100%; padding: 40px; color: #888;">Carregando produtos...</p>
         </div>
     </main>
+
+    <!-- Modal Carrossel de Fotos -->
+    <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="lightbox-header">
+            <span id="lightboxTitle" class="lightbox-title"></span>
+            <button id="lightboxClose" class="lightbox-close" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="lightbox-stage">
+            <button id="lightboxPrev" class="lightbox-nav prev" aria-label="Foto anterior">&#10094;</button>
+            <img id="lightboxImg" src="" alt="">
+            <button id="lightboxNext" class="lightbox-nav next" aria-label="Próxima foto">&#10095;</button>
+        </div>
+        <div id="lightboxThumbs" class="lightbox-thumbs"></div>
+    </div>
 
     <footer>
         <div class="container">
@@ -38,9 +63,7 @@
         </div>
     </footer>
 
-    <!-- Botão WhatsApp Flutuante Geral (Canto da tela) -->
-    <a href="#" id="link-wa-flutuante" target="_blank" class="float-wa">
-        <!-- Ícone do WhatsApp em formato SVG para carregar rápido -->
+    <a href="#" id="link-wa-flutuante" target="_blank" rel="noopener noreferrer" class="float-wa" aria-label="WhatsApp">
         <svg viewBox="0 0 32 32" width="35" height="35" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16 2a13 13 0 0 0-10.9 20.1L3 29l7.1-2.1A13 13 0 1 0 16 2zm0 24.2a11 11 0 0 1-5.6-1.5l-.4-.2-4.2 1.2 1.3-4.1-.3-.4A11 11 0 1 1 16 26.2zm6-8.2c-.3-.2-2-.9-2.3-1-.3-.1-.5-.2-.7.1-.2.3-.9 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.1-1.4-.5-2.6-1.6-1-1-1.2-1.2-1.4-1.5-.2-.3 0-.4.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4-.1-.6-.1-.2-.8-1.9-1-2.6-.2-.7-.5-.6-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.8 0 1.6 1.2 3.1 1.4 3.4.2.3 2.3 3.6 5.6 5 2.2.9 3 1 3.9.9.9-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.4-.3-.7-.4z"/></svg>
     </a>
 
@@ -48,13 +71,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
         import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
-        // =========================================================
-        // 1. CONFIGURE SEU WHATSAPP AQUI (Ex: 55 + DDD + Número)
-        // =========================================================
-        const meuWhatsApp = "5519991228391"; 
-        
-        // Link para o botão flutuante
-        document.getElementById('link-wa-flutuante').href = `https://wa.me/${meuWhatsApp}?text=Olá! Gostaria de saber mais sobre as impressões 3D.`;
+        const meuWhatsApp = "5519991961977";
+        document.getElementById('link-wa-flutuante').href = `https://wa.me/${meuWhatsApp}?text=${encodeURIComponent("Olá! Gostaria de saber mais sobre as impressões 3D.")}`;
 
         // =========================================================
         // 2. COLE AQUI AS SUAS CHAVES DO FIREBASE
@@ -71,48 +89,151 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-        
+
+        let todosProdutos = [];
+
+        // Estado do carrossel
+        const modal = document.getElementById('lightboxModal');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxTitle = document.getElementById('lightboxTitle');
+        const lightboxThumbs = document.getElementById('lightboxThumbs');
+        let galeriaAtual = [];
+        let indiceAtual = 0;
+        let tituloAtual = "";
+
+        function obterImagens(produto) {
+            if (Array.isArray(produto.imagens) && produto.imagens.length > 0) {
+                return produto.imagens;
+            }
+            return produto.imagemUrl ? [produto.imagemUrl] : [];
+        }
+
+        function abrirLightbox(titulo, imagens, indice = 0) {
+            if (!imagens.length) return;
+            tituloAtual = titulo;
+            galeriaAtual = imagens;
+            indiceAtual = indice;
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            renderizarLightbox();
+        }
+
+        function fecharLightbox() {
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function renderizarLightbox() {
+            lightboxImg.src = galeriaAtual[indiceAtual];
+            lightboxImg.alt = `${tituloAtual} - foto ${indiceAtual + 1}`;
+            lightboxTitle.textContent = `${tituloAtual} (${indiceAtual + 1}/${galeriaAtual.length})`;
+
+            lightboxThumbs.innerHTML = '';
+            galeriaAtual.forEach((url, idx) => {
+                const thumb = document.createElement('img');
+                thumb.src = url;
+                thumb.alt = `Miniatura ${idx + 1}`;
+                thumb.className = `lightbox-thumb ${idx === indiceAtual ? 'active' : ''}`;
+                thumb.addEventListener('click', () => {
+                    indiceAtual = idx;
+                    renderizarLightbox();
+                });
+                lightboxThumbs.appendChild(thumb);
+            });
+        }
+
+        document.getElementById('lightboxClose').addEventListener('click', fecharLightbox);
+        modal.addEventListener('click', (e) => { if (e.target === modal) fecharLightbox(); });
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('open')) return;
+            if (e.key === 'Escape') fecharLightbox();
+            if (e.key === 'ArrowRight') {
+                indiceAtual = (indiceAtual + 1) % galeriaAtual.length;
+                renderizarLightbox();
+            }
+            if (e.key === 'ArrowLeft') {
+                indiceAtual = (indiceAtual - 1 + galeriaAtual.length) % galeriaAtual.length;
+                renderizarLightbox();
+            }
+        });
+        document.getElementById('lightboxPrev').addEventListener('click', () => {
+            indiceAtual = (indiceAtual - 1 + galeriaAtual.length) % galeriaAtual.length;
+            renderizarLightbox();
+        });
+        document.getElementById('lightboxNext').addEventListener('click', () => {
+            indiceAtual = (indiceAtual + 1) % galeriaAtual.length;
+            renderizarLightbox();
+        });
+
+        function renderizarCatalogo() {
+            const categoriaSelecionada = document.getElementById('categoryFilter').value;
+            const catalogGrid = document.getElementById('catalogGrid');
+            catalogGrid.innerHTML = '';
+
+            const filtrados = todosProdutos.filter((p) => {
+                const cat = p.categoria || 'Outros';
+                return categoriaSelecionada === 'Todos' || cat === categoriaSelecionada;
+            });
+
+            if (filtrados.length === 0) {
+                catalogGrid.innerHTML = '<p style="text-align: center; width: 100%; padding: 30px; color: #777;">Nenhum produto encontrado nessa categoria.</p>';
+                return;
+            }
+
+            filtrados.forEach((produto) => {
+                const imagens = obterImagens(produto);
+                const capa = imagens[0] || 'logo.png';
+                const categoria = produto.categoria || 'Outros';
+                const mensagem = encodeURIComponent(`Olá! Tenho interesse na peça 3D: ${produto.nome} (R$ ${produto.preco})`);
+                const linkZap = `https://wa.me/${meuWhatsApp}?text=${mensagem}`;
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                const badge = imagens.length > 1
+                    ? `<span class="photo-count-badge">1/${imagens.length}</span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="product-image" title="Clique para ampliar">
+                        <img src="${capa}" alt="${produto.nome}">
+                        ${badge}
+                    </div>
+                    <div class="product-info">
+                        <span class="category-tag">${categoria}</span>
+                        <h3>${produto.nome}</h3>
+                        <p>${produto.descricao}</p>
+                        <div class="price-action">
+                            <span class="price">R$ ${produto.preco}</span>
+                            <a href="${linkZap}" target="_blank" rel="noopener noreferrer" class="btn-wa-card">WhatsApp</a>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('.product-image').addEventListener('click', () => {
+                    abrirLightbox(produto.nome, imagens, 0);
+                });
+
+                catalogGrid.appendChild(card);
+            });
+        }
+
+        document.getElementById('categoryFilter').addEventListener('change', renderizarCatalogo);
+
         async function carregarProdutos() {
             const catalogGrid = document.getElementById('catalogGrid');
             try {
                 const q = query(collection(db, "produtos"), orderBy("dataCriacao", "desc"));
                 const querySnapshot = await getDocs(q);
-                
-                catalogGrid.innerHTML = ''; 
 
-                if (querySnapshot.empty) {
-                    catalogGrid.innerHTML = '<p style="text-align: center; width: 100%;">Nenhum produto cadastrado ainda.</p>';
-                    return;
-                }
-
-                querySnapshot.forEach((doc) => {
-                    const produto = doc.data();
-                    
-                    // Cria a mensagem automática para aquele produto
-                    const mensagem = encodeURIComponent(`Olá! Tenho interesse na peça 3D: ${produto.nome} (R$ ${produto.preco})`);
-                    const linkZap = `https://wa.me/${meuWhatsApp}?text=${mensagem}`;
-                    
-                    const cardHTML = `
-                        <div class="product-card">
-                            <div class="product-image">
-                                <img src="${produto.imagemUrl}" alt="${produto.nome}">
-                            </div>
-                            <div class="product-info">
-                                <h3>${produto.nome}</h3>
-                                <p>${produto.descricao}</p>
-                                <div class="price-action">
-                                    <span class="price">R$ ${produto.preco}</span>
-                                    <a href="${linkZap}" target="_blank" class="btn-wa-card">
-                                        WhatsApp
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    catalogGrid.innerHTML += cardHTML;
+                todosProdutos = [];
+                querySnapshot.forEach((docSnap) => {
+                    todosProdutos.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
+                renderizarCatalogo();
             } catch (error) {
+                console.error(error);
                 catalogGrid.innerHTML = '<p style="text-align: center; color: red;">Erro ao carregar o catálogo. Tente atualizar a página.</p>';
             }
         }
